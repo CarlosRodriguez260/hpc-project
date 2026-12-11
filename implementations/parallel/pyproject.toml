@@ -1,0 +1,10 @@
+[project]
+name = "parallel"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "CarlosRodriguez260", email = "carlosandreswork06@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []

@@ -1,0 +1,10 @@
+# Synthea Jar and Output (Big Files)
+synthea/synthea-with-dependencies.jar
+synthea/output
+output
+
+# UV 
+.venv
+
+# Python
+__pycache__
