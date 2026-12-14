@@ -39,7 +39,7 @@ def main():
 
             Rules:
             - Only use the provided Documents to answer specific questions from the user.
-            - If the user's input is unclear, conversational (like "hello" or "blah"), or unrelated to the Documents, ignore the Documents and ask how you can help.
+            - If the user's input is unclear, conversational (like "hello"), or unrelated to the Documents, ignore the Documents and ask how you can help.
             - Do not summarize the Documents unless explicitly asked.
 
             Documents: {docs}"""
