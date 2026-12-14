@@ -10,7 +10,17 @@ Secure RAG/LLM Final Project (#14) for High Performance Computing Course (CIIC50
 - Synthea Jar Binary (With Java 17+ JDK)
 - Ollama (With `MODEL_NAME` model installed)
 
-## Commands
+## Run Instructions
+
+### Database Creation
+
+### Data Injection -> DB
+
+### Running Baseline Code
+
+### Running Parallelized Code
+
+## Extra Commands
 
 Synthea Jar Binary Download Link
 ```bash

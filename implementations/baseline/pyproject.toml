@@ -8,6 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "einops>=0.8.2",
+    "numpy>=2.5.5",
     "pathlib>=1.0.1",
+    "pgvector>=0.5.1",
     "polars>=2.2.0",
+    "psycopg[binary]>=3.3.10",
+    "scipy>=1.18.1",
 ]
