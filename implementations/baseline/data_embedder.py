@@ -32,6 +32,26 @@ def dataEmbedder(documents):
     with psycopg.connect(CONN_INFO) as conn:
         register_vector(conn)
         with conn.cursor() as cur:
+            # Made like this for timing purposes later on
+            cur.execute("""
+                    CREATE EXTENSION IF NOT EXISTS vector;
+
+                    DROP TABLE IF EXISTS patient_summaries;
+
+                    CREATE TABLE IF NOT EXISTS patient_summaries (
+                        patient_id UUID PRIMARY KEY,
+                        gender TEXT,
+                        birth_date TEXT,
+                        death_date TEXT,
+                        ssn TEXT,
+                        content TEXT NOT NULL,
+                        metadata JSONB,
+                        embedding vector(768)
+                    );
+
+                    CREATE INDEX ON patient_summaries USING hnsw (embedding vector_cosine_ops);
+            """)
+
             rows = [
                 (
                     row["Id"],

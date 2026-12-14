@@ -29,6 +29,7 @@ def dataExtractor(PRINT_DFS: bool):
             tbl_width_chars=1000  # Prevent horizontal wrapping
         ):
            if(PRINT_DFS):
+            Path("/tables_df").mkdir(parent=True, exist_ok=True)
             print(df_name)
             with open("tables_df/dataframe_view" + f"{df_name}.txt", "w", encoding="utf-8") as f:
                     f.write(str(tables[df_name]))
