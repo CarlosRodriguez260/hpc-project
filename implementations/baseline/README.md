@@ -42,6 +42,11 @@ uv run python main.py brute        # runs data_setup first
 
 ## Benchmarking
 
+Offline corpus build (extract -> build docs -> embed -> store) records its own
+stage timings (`extraction`, `document_building`, `embedding` with
+`embedding_http`/`db_write` sub-stages, `offline_total`) to
+`results/offline_setup_<corpus>p_<timestamp>.json` whenever `data_setup` runs.
+
 ```bash
 uv run python main.py benchmark \
     --queries ../test_cases/benchmark_queries.json \

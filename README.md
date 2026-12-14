@@ -4,11 +4,36 @@ Secure RAG/LLM Final Project (#14) for High Performance Computing Course (CIIC50
 
 ## Description
 
+Retrieval-augmented generation systems must search large document collections and
+simultaneously detect security issues such as prompt injection, malicious retrieved content,
+and unsafe instructions. Retrieval, embedding similarity, reranking, and security scanning can
+create significant computational cost.
+
+For this project, we are constructing a small RAG prototype using a synthetic healthcare corpus called `synthea`. 
+With pre-generated data, we implement concurrent or parallel document chunking/embedding, approximate or brute-force similarity search, and security classification. 
+
+The goal is to compare a CPU (baseline) implementation with a GPU (parallelized) with distributed retrieval strategies implementation by measuring metrics such as retrieval latency, throughput, attack-detection accuracy, and end-to-end latency.
+
 ## Implementation
 
-## Requirements
-- Synthea Jar Binary (With Java 17+ JDK)
-- Ollama (With `MODEL_NAME` model installed)
+## General Requirements
+
+- `Synthea` Jar Binary
+- `Java 17+ JDK`
+- `Ollama`
+    + Chatbot Model: `qwen3.5:9b` pulled
+    + Embed Model: `nomic-embed-text:v1.5` pulled
+- `Docker`
+    + `pgvector:18` image
+- `Python` (3.14+ preferably)
+- `uv` (0.13.14 preferably)
+    + Per-project python dependencies are handled by `uv`
+    + Check the `pyproject.toml` per project to see their dependencies.
+
+Some system requirements you may need to run this locally:
+- STORAGE: **Atleast** 10GB of storage for all dependencies
+- GPU: **Requires** an NVIDIA GPU for CUDA as a minimum
+- CPU: Should be fine with most, as long as its not too old
 
 ## Run Instructions
 
@@ -19,6 +44,8 @@ Secure RAG/LLM Final Project (#14) for High Performance Computing Course (CIIC50
 ### Running Baseline Code
 
 ### Running Parallelized Code
+
+### Running Benchmarks
 
 ## Extra Commands
 

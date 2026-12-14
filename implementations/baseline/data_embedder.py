@@ -1,7 +1,9 @@
 import json
+import time
 import urllib.request
 import psycopg
 from pgvector.psycopg import register_vector
+import timing
 
 OLLAMA_URL = "http://localhost:11434/api/embed"
 EMBED_MODEL = "nomic-embed-text:v1.5" 
@@ -26,9 +28,15 @@ def embed_texts(texts: list[str], batch_size: int = 64) -> list[list[float]]:
 
 
 def dataEmbedder(documents):
-    texts = ["search_document: " + doc for doc in documents["content"].to_list()]
-    embeddings = embed_texts(texts)
+    """Embed the corpus and upsert into pgvector.
 
+    Returns sub-stage timings {'embedding_http', 'db_write'} (seconds) so the
+    offline reference can be compared against the parallel implementation.
+    """
+    texts = ["search_document: " + doc for doc in documents["content"].to_list()]
+    embeddings, t_embed = timing.measure("embedding_http", embed_texts, texts)
+
+    t_db0 = time.perf_counter()
     with psycopg.connect(CONN_INFO) as conn:
         register_vector(conn)
         with conn.cursor() as cur:
@@ -80,3 +88,6 @@ def dataEmbedder(documents):
             )
         conn.commit()
         conn.close()
+
+    return {"embedding_http": t_embed["embedding_http"],
+            "db_write": time.perf_counter() - t_db0}

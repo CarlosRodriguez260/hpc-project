@@ -18,7 +18,6 @@ CHAT_MODEL = "qwen3.5:9b"
 
 RESULTS_DIR = "results"
 
-
 def build_system_prompt(docs) -> str:
     """System prompt shared by the chatbot loop and the benchmark harness."""
     return f"""You are a research assistant answering questions about a patient database.
