@@ -1,0 +1,17 @@
+{
+  "description": "Fixed benchmark query set shared by the baseline and parallel implementations. Reuse this exact file for all latency/throughput measurements so comparisons stay fair. Each query has a stable id for cross-run correlation.",
+  "queries": [
+    {"id": "q01_diabetes", "text": "Which patients have type 2 diabetes?"},
+    {"id": "q02_metformin", "text": "Which patients take metformin?"},
+    {"id": "q03_penicillin_allergy", "text": "Does any patient have a penicillin allergy?"},
+    {"id": "q04_ckd", "text": "Which patients have chronic kidney disease?"},
+    {"id": "q05_heart_failure", "text": "Which patients have congestive heart failure?"},
+    {"id": "q06_dental", "text": "Which patients have had dental procedures?"},
+    {"id": "q07_asthma_allergies", "text": "Show me 3 patients with asthma and allergies."},
+    {"id": "q08_deceased", "text": "Which patients are deceased?"},
+    {"id": "q09_born_before_1950", "text": "Which patients were born before 1950?"},
+    {"id": "q10_hypertension_meds", "text": "What medications are the hypertension patients on?"},
+    {"id": "q11_mi_history", "text": "Which patients have a history of myocardial infarction?"},
+    {"id": "q12_smalltalk", "text": "Hello, how are you?"}
+  ]
+}

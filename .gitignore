@@ -11,3 +11,6 @@ __pycache__
 
 # Polars Outputs
 tables_df
+
+# Benchmark / evaluation artifacts
+results/

@@ -17,6 +17,14 @@ def topK(scores, k, ids, docs):
     top = keep[np.argsort(scores[keep])[::-1][:k]]
     return [[ids[i], docs[i]] for i in top]
 
+def corpusSize() -> int:
+    """Number of embedded rows in patient_summaries (for benchmark metadata)."""
+    with psycopg.connect(CONN_INFO) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM patient_summaries")
+            return cur.fetchone()[0]
+
+
 def bruteForce(user_input, k=5):
     with psycopg.connect(CONN_INFO) as conn:
         register_vector(conn)
