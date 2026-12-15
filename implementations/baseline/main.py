@@ -15,7 +15,6 @@ from security import OUTPUT_STRUCTURE
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 OLLAMA_URL = "http://localhost:11434/api/chat"
 CHAT_MODEL = "qwen3.5:9b"
-
 RESULTS_DIR = "results"
 
 def build_system_prompt(docs) -> str:
