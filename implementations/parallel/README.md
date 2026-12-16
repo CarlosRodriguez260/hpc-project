@@ -98,6 +98,10 @@ CPU parallelism (the sweep driver sets this for you).
 uv run python verify.py --procs 4
 ```
 
+Add `--gates docs,embeddings --skip-offline` to re-check only a subset
+without rebuilding the corpus (`--impls numpy,cuda` and `--blocks
+128,256,512` select the retrieval cells; see `verify.py --help`).
+
 `verify.py` writes
 `results/verify_report_<timestamp>.json`:
 
@@ -126,7 +130,9 @@ aggregated `results/sweep_summary_<ts>.json`.
 Useful flags: `--no-regen` (reuse current corpus),
 `--skip-baseline-benchmark` (skip the LLM-generate part of the baseline
 denominator — it is ~40 s/query and is not parallelized),
-`--stages offline,online,security`, `--dry-run`.
+`--stages offline,online,security`, `--resume` (skip cells whose result JSON
+already exists), `--dry-run` (skips the parallel cells but still regenerates
+corpora and runs the baseline denominators).
 
 Plots (`results/plots/*.png`): stage speedups vs P, retrieval
 latency/throughput vs P, allreduce communication share, GPU block-size effect,
