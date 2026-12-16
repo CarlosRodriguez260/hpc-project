@@ -45,6 +45,8 @@ hpc-project/
 Each implementation has its own README with the exact commands and flags;
 this README covers the shared setup only.
 
+NOTE: All of this was built and tested on windows. I cannot honestly state that this will run on Linux or POSIX systems as-is. It should work with every requirement in place, except for Microsoft MPI since MPI already exists in Linux, but I still cannot guarantee it.
+
 ## General Requirements
 
 - `Synthea` Jar Binary
