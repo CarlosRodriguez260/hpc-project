@@ -147,18 +147,18 @@ Online: `security_scan_input`, `retrieval` (parallel split:
 no chatbot), `security_scan_output` (null), `end_to_end`. `matrix_load` is
 recorded in the benchmark meta together with per-rank load times/row counts.
 
-## Design notes & deviations from PLAN.md
+## Design Notes
 
 1. **Deterministic document order** — The parallel gather concatenates per-rank
    contiguous slices in rank order, reproducing `patients.csv` order exactly;
    that is what makes the bit-identical gate pass. Table enumeration is
    sorted (deterministic) and matches the baseline's alphabetical list.
-2. **Cosine math** — the baseline computes `1 - scipy cosine(row, q)`, i.e.
+2. **Cosine math** — The baseline computes `1 - scipy cosine(row, q)`, i.e.
    plain cosine similarity. The distributed kernel is one float64 GEMV
    `A @ q` followed by `dots / (|A|_rows * |q|)`; per-row arithmetic matches
    the baseline's `np.dot` form (row norms computed once at load, as the
    plan's "normalize once" intends).
-3. **Top-k merge** — each rank sends only its local top-k
+3. **Top-k merge** — Each rank sends only its local top-k
    `(id, doc, score)` triples (`P × k` rows travel); rank 0 merges with the
    baseline's descending-order semantics, then applies `SIM_THRESHOLD`.
 4. **Embedding timings are collective max** — `embedding_http`/`db_write` are
@@ -168,7 +168,7 @@ recorded in the benchmark meta together with per-rank load times/row counts.
    point. Its ONNX build can differ slightly from Ollama's ggml build, so the
    ≥0.9999 embedding gate is defined for the Ollama backend; for fastembed use
    the retrieval recall gate (the practical check).
-6. **numba/NVVM** — see `setup_nvvm.py`; the system's RTX 5070 Ti (sm_120) works with
+6. **numba/NVVM** — See `setup_nvvm.py`; the system's RTX 5070 Ti (sm_120) works with
    numba 0.68.1 + CUDA 13.5 NVVM/cudart fetched from conda-forge.
 
 ## Layout
@@ -183,7 +183,7 @@ recorded in the benchmark meta together with per-rank load times/row counts.
 | `gpu_kernels.py` | numba CUDA GEMV kernel + resident partition |
 | `security_parallel.py` | baseline-identical rules, batch-parallel scan |
 | `mpi_util.py` / `timing.py` / `config.py` | MPI plumbing, timing, config |
-| `verify.py` | PLAN.md §3 correctness gates |
+| `verify.py` | correctness gates |
 | `run_sweep.py` / `plot_results.py` | experiment matrix + plots |
 | `setup_nvvm.py` | one-time NVVM/cudart fetch for numba CUDA |
 | `config.json` | paths, models, k, threshold, sweep parameters |

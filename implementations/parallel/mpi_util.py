@@ -1,6 +1,6 @@
 """MPI plumbing shared by every stage of the parallel implementation.
 
-Design rules from PLAN.md section 0:
+Design rules:
 - rank 0 is the orchestrator (config, query set, timers, result files),
 - worker ranks never touch stdout (errors go to stderr),
 - per-rank wall times are reduced with MPI.MAX so every rank records the same

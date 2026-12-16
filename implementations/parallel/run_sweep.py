@@ -1,4 +1,4 @@
-"""Sweep driver for the full experiment matrix (PLAN.md §4).
+"""Sweep driver for the full experiment matrix.
 
 Regenerates Synthea corpora, reruns the *existing* baseline harness
 (`data_setup.py`, `main.py benchmark`, `evaluate_retrieval.py`) as the
