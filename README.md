@@ -29,10 +29,12 @@ The goal is to compare a CPU (baseline) implementation with a GPU (parallelized)
 - `uv` (0.13.14 preferably)
     + Per-project python dependencies are handled by `uv`
     + Check the `pyproject.toml` per project to see their dependencies.
+- If on Windows: `Microsoft-MPI`
 
 Some system requirements you may need to run this locally:
 - STORAGE: **Atleast** 10GB of storage for all dependencies
 - GPU: **Requires** an NVIDIA GPU for CUDA as a minimum
+- RAM: `Minimum` of 16GB of system memory for large in-memory variables, docker containers, etc.
 - CPU: Should be fine with most, as long as its not too old
 
 ## Run Instructions
@@ -40,10 +42,6 @@ Some system requirements you may need to run this locally:
 ### Database Creation
 
 ### Data Injection -> DB
-
-### Running Baseline Code
-
-### Running Parallelized Code
 
 ### Running Benchmarks
 
@@ -55,7 +53,7 @@ https://github.com/synthetichealth/synthea/releases/download/master-branch-lates
 ```
 After download, place it in `./synthea`. Make sure to have Java 17+ installed in your machine already.
 
-Data Generation [100 Patients] (Run in `./synthea`)
+Data Generation Example [100 Patients] (Run in `./synthea`)
 ```bash
 java -jar .\synthea-with-dependencies.jar -c .\synthea.properties -p 100
 ```

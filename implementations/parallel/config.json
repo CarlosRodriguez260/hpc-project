@@ -1,0 +1,45 @@
+{
+  "paths": {
+    "synthea_csv": "../../synthea/output/csv",
+    "queries": "../test_cases/benchmark_queries.json",
+    "security_cases": "../test_cases/security_test_cases.json",
+    "results_dir": "results",
+    "plots_dir": "results/plots"
+  },
+  "ollama": {
+    "url": "http://localhost:11434",
+    "embed_model": "nomic-embed-text:v1.5",
+    "chat_model": "qwen3.5:9b",
+    "num_parallel": 4
+  },
+  "db": {
+    "conn_info": "postgresql://hpc_user:hpc_password@localhost:5432/hpc_db",
+    "table": "patient_summaries"
+  },
+  "rag": {
+    "k": 5,
+    "sim_threshold": 0.55,
+    "doc_prefix": "search_document: ",
+    "query_prefix": "search_query: "
+  },
+  "embedding": {
+    "backend": "ollama",
+    "batch_size": 64
+  },
+  "retrieval": {
+    "impl": "numpy",
+    "cuda_block_size": 256,
+    "cuda_block_sweep": [128, 256, 512]
+  },
+  "sweep": {
+    "corpora": [100, 1000, 5000],
+    "procs": [1, 2, 4],
+    "batch_sizes": [256],
+    "impls": ["numpy", "cuda"],
+    "cuda_blocks": [256],
+    "backends": ["ollama", "fastembed"],
+    "repeats": 3,
+    "p1_repeats": 5,
+    "seed": 42
+  }
+}

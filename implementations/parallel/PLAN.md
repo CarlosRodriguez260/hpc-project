@@ -67,7 +67,7 @@ This is the headline HPC kernel and the rubric's "distributed retrieval strategi
 4. Rank 0 applies `SIM_THRESHOLD`, returns `[[id, doc], …]` in the baseline's exact format.
 
 - **Correctness gate:** for every query in `../test_cases/benchmark_queries.json`, top-5 IDs must equal baseline brute-force IDs exactly (recall@5 = 1.0 vs baseline, not just internal agreement).
-- **Optional pgvector-HNSW comparison:** keep `pgSearch` as-is in the parallel harness for the "ANN vs distributed-exact" recall@k table at 1k/5k/10k (recall should now dip below 1.0 at scale — that's the interesting finding).
+- **Optional pgvector-HNSW comparison:** keep `pgSearch` as-is in the parallel harness for the "ANN vs distributed-exact" recall@k table at 100/1k/5k (recall should now dip below 1.0 at scale — that's the interesting finding).
 
 ### Stage 4 (cheap win, rubric explicitly names it) — parallel security classification
 
@@ -83,29 +83,58 @@ The rubric lists "security classification" among the parallelized components. It
 | Security identical | verdicts vs baseline on `security_test_cases.json` | exact match (accuracy 1.0) |
 | No rank skew | per-rank row counts and timings logged | documented |
 
-## 4. Experiment sweep matrix
+## 4. Experiment sweep matrix (trimmed for reproducibility)
 
-**Corpus sizes:** N ∈ {1,000, 5,000, 10,000} patients (regenerate Synthea: `java -jar synthea-with-dependencies.jar -c synthea.properties -p N`; keep 114 as dev).
+**Corpus sizes:** N ∈ {100, 1,000, 5,000} patients (regenerate Synthea: `java -jar synthea-with-dependencies.jar -c synthea.properties -p N`). Total sweep ≈ 1h 15m unattended (including generation); sized so a reviewer can rerun it.
 
-**Stage 1+2 (offline):** P ∈ {1, 2, 4} × N ∈ {1k, 5k, 10k} × batch ∈ {64, 256}. Record: `extraction`, `document_building`, `embedding`, `embedding_http`, `db_write`, `offline_total`. Variant: embedding backend ∈ {Ollama (GPU), fastembed (CPU per rank)}.
+**Stage 1+2 (offline):** P ∈ {1, 2, 4} × N ∈ {100, 1k, 5k}, single embed batch size 256 (chosen via a 100p pilot: batch 64 vs 256, keep the winner). Record: `extraction`, `document_building`, `embedding`, `embedding_http`, `db_write`, `offline_total`. Optional one-cell variant: fastembed CPU per-rank @5k (~10 min).
 
-**Stage 3 (online):** P ∈ {1, 2, 4} × N ∈ {1k, 5k, 10k} × impl ∈ {MPI-numpy, MPI-numba-CUDA} × block ∈ {128, 256, 512} (GPU only). Fixed query set = `benchmark_queries.json` (12 queries). Record per-query and aggregate: `matrix_load`, `retrieval` (split `embed_query` / `local_search` / `allreduce`), latency per query, throughput (queries/s), recall@5 vs baseline.
+**Stage 3 (online):** P ∈ {1, 2, 4} × N ∈ {100, 1k, 5k} × impl = CUDA (numba). Fixed query set = `benchmark_queries.json` (12 queries). Record: `matrix_load`, `retrieval` split into `embed_query` / `local_search` / `allreduce`, latency per query, throughput (queries/s), recall@5 vs baseline. numpy-CPU scoring is implemented but swept only once (5k, P=4) as the CPU-vs-GPU anecdote; README notes the full CPU sweep exists but wasn't run.
+
+**GPU block sweep:** {128, 512} at N=5k, P ∈ {1, 4} only; all other cells use 256 threads/block.
 
 **Scaling studies:**
-- **Strong scaling:** N=10k fixed, vary P. Speedup S(P)=T(1)/T(P), efficiency E=S/P.
-- **Weak scaling:** patients-per-rank fixed (e.g., 2.5k), P ∈ {1,2,4} → N grows with P.
-- **GPU specifics:** block/thread sweep above; H2D transfer time vs kernel time (transfer once per matrix, amortized across 12 queries).
+- **Strong scaling:** N=5k fixed, vary P. Speedup S(P)=T(1)/T(P), efficiency E=S/P.
+- **Weak scaling:** patients-per-rank fixed (e.g., ~1.7k), P ∈ {1,2,4} → N grows with P.
+- **GPU specifics:** block sweep above; H2D transfer time vs kernel time (transfer once per matrix, amortized across 12 queries).
 
-**Repeats:** R=3 per cell (5 for P=1 baseline runs); report mean ± stdev. All runs with `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1` on the baseline side.
+**Repeats (tiered):** R=3 per cell; **P=1 cells R=5** (they are the T(1) speedup denominators); **offline 5k cells R=2** (expensive; reported as "mean of 2"). One untimed warm-up run per cell/kernel before timed repeats. All runs with `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1` on the baseline side.
 
-**Baseline denominators:** rerun the existing baseline harness (`data_setup.py`, `main.py benchmark`) at 1k/5k/10k — the harness is already there, don't hand-roll new baseline code.
+**Baseline denominators:** P=1 runs from this harness ARE the T(1) denominators (verified once at 114p against the baseline harness). No separate baseline sweeps needed; the baseline remains the correctness oracle.
+
+**CLI / config:**
+
+```bash
+uv run python run_sweep.py                # full trimmed sweep per config.json
+uv run python run_sweep.py --quick        # demo/CI: 100p, P in {1,2}, R=1 (~3 min)
+uv run python run_sweep.py --corpora 1000 --procs 1,2 --repeats 2   # ad-hoc override
+```
+
+Sweep parameters live in `config.json`:
+
+```json
+{
+  "corpora": [100, 1000, 5000],
+  "procs": [1, 2, 4],
+  "impls": ["cuda"],
+  "embed_batch_size": 256,
+  "cuda_blocks": 256,
+  "block_sweep": {"enabled": true, "corpora": [5000], "procs": [1, 4], "blocks": [128, 512]},
+  "repeats": 3,
+  "single_rank_repeats": 5,
+  "offline_5k_repeats": 2,
+  "quick": {"corpora": [100], "procs": [1, 2], "repeats": 1}
+}
+```
+
+Semantics of the confusing names: `cuda_blocks` = threads per block in the numba CUDA kernel (a GPU launch configuration, unrelated to k). `repeats` = timed executions of each cell, used for mean ± stdev. `single_rank_repeats` = repeats for P=1 cells only (P=1 = one MPI rank, the T(1) denominator — NOT "stage 1"). `embed_batch_size` = documents per Ollama `/api/embed` request (single value chosen by pilot, not swept). `block_sweep` = separate mini-sweep over GPU block sizes at 5k only.
 
 ## 5. Metrics → report deliverables
 
 - Tables: runtime/speedup/efficiency per stage and corpus size.
 - Plots: speedup vs P (strong), throughput vs P (weak), recall@5 vs N (distributed-exact vs HNSW), GPU block-size effect, communication overhead share (allreduce time / total retrieval time).
 - Quality metrics: recall@k (vs baseline exact), attack-detection accuracy (unchanged, verify parity).
-- Narrative hook: "embedding_http = 94.6% of sequential offline build → MPI partitioned embedding recovers X×; distributed retrieval keeps recall@5 = 1.0 where HNSW drops to Y at 10k."
+- Narrative hook: "embedding_http = 94.6% of sequential offline build → MPI partitioned embedding recovers X×; distributed retrieval keeps recall@5 = 1.0 where HNSW drops to Y at 5k."
 
 ## 6. Reproducibility
 
@@ -121,7 +150,7 @@ The rubric lists "security classification" among the parallelized components. It
 4. **Stage 3 CPU:** MPI-numpy retrieval. ✔ top-5 IDs exactly match baseline on all 12 queries; scaling data for P ∈ {1,2,4}.
 5. **Stage 3 GPU:** numba CUDA kernel + resident partitions + block sweep. ✔ same correctness; GPU vs CPU table.
 6. **Stage 4:** parallel security scan (time-boxed). ✔ verdict parity.
-7. **Sweep:** run full matrix at 1k/5k/10k incl. baseline reruns, collect `results/`, generate plots.
+7. **Sweep:** run trimmed matrix (100/1k/5k, P ∈ {1,2,4}, CUDA scoring, tiered repeats) via `run_sweep.py`, collect `results/`, generate plots.
 8. **Report pack:** README, config, scripts, numbers, plots.
 
 ## 8. Risks & mitigations
@@ -132,8 +161,8 @@ The rubric lists "security classification" among the parallelized components. It
 | mpi4py/Windows friction | msmpi + conda-forge fallback; document; test `mpiexec` on day 1 |
 | numba JIT warms up inside timed region | untimed warm-up pass before every measurement |
 | Multiple ranks share one GPU (WDDM) | keep partitions small; report contention honestly; single-rank GPU row included |
-| Retrieval is only ms at 10k | report absolute ms + throughput honestly; lean on offline embedding for the big speedup story; optionally extend corpus with finer chunks (split patient profiles into multiple docs) if retrieval needs more weight |
-| Baseline wasn't re-measured at scale | step 7 explicitly reruns baseline harness at each N |
+| Retrieval is only ms at 5k | report absolute ms + throughput honestly; lean on offline embedding for the big speedup story; optionally extend corpus with finer chunks (split patient profiles into multiple docs) if retrieval needs more weight |
+| Baseline wasn't re-measured at scale | P=1 harness runs are the T(1) denominators; verify once at 114p against the baseline harness |
 
 ## 9. Handoff checklist
 
